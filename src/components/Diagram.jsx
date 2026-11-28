@@ -11,11 +11,14 @@ export default function Diagram({ diagram }) {
   const { rows, edges = [], title, caption } = diagram
   const pos = {}
   rows.forEach((row, r) => {
-    const nw = Math.min(170, W / row.length - 24)
+    const slot = W / row.length - 24
     row.forEach((raw, c) => {
       const n = norm(raw)
+      const longest = Math.max(...n.label.split('\n').map((l) => [...l].length))
+      const nw = Math.min(slot, Math.max(170, longest * 8 + 28)) // lebar mengikuti teks, dibatasi slot
+      const fs = Math.min(14, (nw - 14) / (longest * 0.6)) // kecilkan huruf jika tetap tidak muat
       const cx = (W / row.length) * (c + 0.5)
-      pos[n.label] = { ...n, x: cx - nw / 2, y: 20 + r * ROW_H, w: nw, cx, cy: 20 + r * ROW_H + NODE_H / 2 }
+      pos[n.label] = { ...n, fs, x: cx - nw / 2, y: 20 + r * ROW_H, w: nw, cx, cy: 20 + r * ROW_H + NODE_H / 2 }
     })
   })
   const H = 20 + rows.length * ROW_H - (ROW_H - NODE_H) + 20
@@ -44,11 +47,11 @@ export default function Diagram({ diagram }) {
           if (!a || !b) return null
           const [x1, y1, x2, y2] = line(a, b)
           const mx = (x1 + x2) / 2
-          const my = (y1 + y2) / 2
+          const my = y1 === y2 ? y1 - 13 : (y1 + y2) / 2 // label garis horizontal diletakkan di atas garis
           return (
             <g key={i}>
               <line x1={x1} y1={y1} x2={x2} y2={y2} className={`edge ${style || ''}`} markerEnd="url(#arrow)" />
-              {label && (
+              {label && (y1 !== y2 || Math.abs(x2 - x1) > label.length * 6.8 + 16) && (
                 <g>
                   <rect x={mx - label.length * 3.4 - 6} y={my - 10} width={label.length * 6.8 + 12} height={20} rx={6} className="edge-label-bg" />
                   <text x={mx} y={my + 4} textAnchor="middle" className="edge-label">{label}</text>
@@ -59,11 +62,12 @@ export default function Diagram({ diagram }) {
         })}
         {Object.values(pos).map((n) => {
           const lines = n.label.split('\n')
+          const lh = Math.min(16, (NODE_H - 8) / lines.length)
           return (
             <g key={n.label}>
               <rect x={n.x} y={n.y} width={n.w} height={NODE_H} rx={12} className={`node ${n.tone || ''}`} />
               {lines.map((l, i) => (
-                <text key={i} x={n.cx} y={n.cy + 5 + (i - (lines.length - 1) / 2) * 16} textAnchor="middle" className={`node-text ${i ? 'sub' : ''}`}>{l}</text>
+                <text key={i} x={n.cx} y={n.cy + 4 + (i - (lines.length - 1) / 2) * lh} textAnchor="middle" className={`node-text ${i ? 'sub' : ''}`} style={{ fontSize: Math.min(i ? n.fs * 0.82 : n.fs, lh) }}>{l}</text>
               ))}
             </g>
           )

@@ -286,6 +286,7 @@ ANALYZE transactions;`,
         'Hitung jumlah order vs stok akhir. Ulangi 3×; apakah hasilnya selalu sama? (Race condition bersifat non-deterministik.)',
         'Perbaiki dengan atomic update. Ulangi pengujian dan buktikan: jumlah order = 100, stok = 0.',
         'Coba juga level `SERIALIZABLE` tanpa mengubah logika. Catat berapa banyak error serialization yang muncul.',
+        'Dengan dua sesi `psql`, reproduksi secara manual non-repeatable read, lost update, dan write skew (contoh tabungan + giro) di Read Committed, Repeatable Read, dan Serializable. Catat level mana yang mencegah anomali mana.',
       ],
       code: {
         lang: 'javascript',

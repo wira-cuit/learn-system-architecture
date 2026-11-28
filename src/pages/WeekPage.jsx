@@ -7,6 +7,7 @@ import Diagram from '../components/Diagram.jsx'
 import Quiz from '../components/Quiz.jsx'
 import StudyTimer from '../components/StudyTimer.jsx'
 import { SIMS } from '../components/sims/index.js'
+import Chapter, { hasChapter } from '../components/Chapter.jsx'
 
 const DOCS = [
   ['problem.md', 'masalah yang ditemukan'],
@@ -91,7 +92,9 @@ export default function WeekPage() {
           </>
         )}
 
-        {tab === 's2' && (
+        {tab === 's2' && hasChapter(w.id) && <Chapter weekId={w.id} />}
+
+        {tab === 's2' && !hasChapter(w.id) && (
           <>
             {w.theory.map((t, i) => (
               <article key={t.h} className="theory">
